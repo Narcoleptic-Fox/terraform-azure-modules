@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.0",
+  "provider": "azurerm",
+  "provider_version": ">= 4.0",
+  "terraform_version": ">= 1.9.0",
+  "repository": "https://github.com/Narcoleptic-Fox/terraform-azure-modules",
+  "docs": "https://narcoleptic-fox.github.io/terraform-azure-modules",
+  "module_count": 6,
+  "modules": {
+    "data/sql-database": {
+      "category": "data",
+      "name": "sql-database",
+      "source": "git::https://github.com/Narcoleptic-Fox/terraform-azure-modules.git//modules/data/sql-database?ref=v0.1.0",
+      "security_enforcements": [
+        "Azure AD-only authentication; no SQL admin password input",
+        "TLS 1.2 minimum and public network access disabled",
+        "Transparent Data Encryption enabled",
+        "Terraform destroy protection on the database"
+      ],
+      "variables": {
+        "server_name": {
+          "description": "Globally unique Azure SQL Server name.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "database_name": {
+          "description": "Azure SQL database name.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "resource_group_name": {
+          "description": "Resource group name for SQL resources.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "location": {
+          "description": "Azure region for SQL resources.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "tenant_id": {
+          "description": "Azure AD tenant ID.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "azuread_admin_login": {
+          "description": "Azure AD administrator login display name.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "azuread_admin_object_id": {
+          "description": "Azure AD object ID for the SQL administrator.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "sku_name": {
+          "description": "Database SKU name.",
+          "type": "string",
+          "required": false,
+          "sensitive": false
+        },
+        "max_size_gb": {
+          "description": "Maximum database size in GB.",
+          "type": "number",
+          "required": false,
+          "sensitive": false
+        },
+        "zone_redundant": {
+          "description": "Whether to enable zone redundancy for supported SKUs.",
+          "type": "bool",
+          "required": false,
+          "sensitive": false
+        },
+        "tags": {
+          "description": "Tags to apply to resources.",
+          "type": "map(string)",
+          "required": false,
+          "sensitive": false
+        }
+      },
+      "outputs": {
+        "server_id": {
+          "description": "SQL Server ID.",
+          "sensitive": false
+        },
+        "server_name": {
+          "description": "SQL Server name.",
+          "sensitive": false
+        },
+        "fully_qualified_domain_name": {
+          "description": "SQL Server fully qualified domain name.",
+          "sensitive": false
+        },
+        "database_id": {
+          "description": "SQL database ID.",
+          "sensitive": false
+        },
+        "database_name": {
+          "description": "SQL database name.",
+          "sensitive": false
+        }
+      }
+    },
+    "networking/virtual-network": {
+      "category": "networking",
+      "name": "virtual-network",
+      "source": "git::https://github.com/Narcoleptic-Fox/terraform-azure-modules.git//modules/networking/virtual-network?ref=v0.1.0",
+      "security_enforcements": [
+        "Custom address space is required; no implicit default network",
+        "Each subnet is associated with a network security group",
+        "Network security groups are deny-by-default until callers add explicit rules outside the module"
+      ],
+      "variables": {
+        "name": {
+          "description": "Name of the virtual network.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "resource_group_name": {
+          "description": "Resource group name for the virtual network.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "location": {
+          "description": "Azure region for the virtual network.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "address_space": {
+          "description": "CIDR blocks assigned to the virtual network.",
+          "type": "list(string)",
+          "required": true,
+          "sensitive": false
+        },
+        "dns_servers": {
+          "description": "Optional DNS server IP addresses.",
+          "type": "list(string)",
+          "required": false,
+          "sensitive": false
+        },
+        "subnets": {
+          "description": "Map of subnet definitions.",
+          "type": "map(object({",
+          "required": true,
+          "sensitive": false
+        },
+        "tags": {
+          "description": "Tags to apply to resources.",
+          "type": "map(string)",
+          "required": false,
+          "sensitive": false
+        }
+      },
+      "outputs": {
+        "id": {
+          "description": "Virtual network ID.",
+          "sensitive": false
+        },
+        "name": {
+          "description": "Virtual network name.",
+          "sensitive": false
+        },
+        "subnet_ids": {
+          "description": "Subnet IDs keyed by subnet name.",
+          "sensitive": false
+        },
+        "network_security_group_ids": {
+          "description": "Network security group IDs keyed by subnet name.",
+          "sensitive": false
+        }
+      }
+    },
+    "primitives/managed-identity": {
+      "category": "primitives",
+      "name": "managed-identity",
+      "source": "git::https://github.com/Narcoleptic-Fox/terraform-azure-modules.git//modules/primitives/managed-identity?ref=v0.1.0",
+      "security_enforcements": [
+        "Uses managed identity instead of client secrets",
+        "Emits principal and client identifiers only; no credentials are created",
+        "Tags propagate for ownership and audit tracking"
+      ],
+      "variables": {
+        "name": {
+          "description": "User-assigned managed identity name.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "resource_group_name": {
+          "description": "Resource group name for the managed identity.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "location": {
+          "description": "Azure region for the managed identity.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "tags": {
+          "description": "Tags to apply to resources.",
+          "type": "map(string)",
+          "required": false,
+          "sensitive": false
+        }
+      },
+      "outputs": {
+        "id": {
+          "description": "Managed identity resource ID.",
+          "sensitive": false
+        },
+        "name": {
+          "description": "Managed identity name.",
+          "sensitive": false
+        },
+        "client_id": {
+          "description": "Managed identity client ID.",
+          "sensitive": false
+        },
+        "principal_id": {
+          "description": "Managed identity principal ID.",
+          "sensitive": false
+        },
+        "tenant_id": {
+          "description": "Managed identity tenant ID.",
+          "sensitive": false
+        }
+      }
+    },
+    "primitives/role-assignment": {
+      "category": "primitives",
+      "name": "role-assignment",
+      "source": "git::https://github.com/Narcoleptic-Fox/terraform-azure-modules.git//modules/primitives/role-assignment?ref=v0.1.0",
+      "security_enforcements": [
+        "Role assignment scope must be explicit",
+        "Owner role is blocked unless explicitly reviewed via allow_owner",
+        "Uses principal IDs from managed identities or Azure AD, not embedded credentials"
+      ],
+      "variables": {
+        "scope": {
+          "description": "Azure scope for the role assignment.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "principal_id": {
+          "description": "Principal object ID receiving the role.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "role_definition_name": {
+          "description": "Built-in or custom role definition name.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "allow_owner": {
+          "description": "Explicitly allow the Owner role assignment.",
+          "type": "bool",
+          "required": false,
+          "sensitive": false
+        },
+        "skip_service_principal_aad_check": {
+          "description": "Whether to skip Azure AD checks for service principals.",
+          "type": "bool",
+          "required": false,
+          "sensitive": false
+        }
+      },
+      "outputs": {
+        "id": {
+          "description": "Role assignment ID.",
+          "sensitive": false
+        },
+        "scope": {
+          "description": "Role assignment scope.",
+          "sensitive": false
+        },
+        "principal_id": {
+          "description": "Principal ID assigned the role.",
+          "sensitive": false
+        },
+        "role_definition_name": {
+          "description": "Role definition name.",
+          "sensitive": false
+        }
+      }
+    },
+    "security/key-vault": {
+      "category": "security",
+      "name": "key-vault",
+      "source": "git::https://github.com/Narcoleptic-Fox/terraform-azure-modules.git//modules/security/key-vault?ref=v0.1.0",
+      "security_enforcements": [
+        "RBAC authorization enabled instead of inline access policies",
+        "Soft delete and purge protection enabled",
+        "Public network access remains gated by default-deny network ACLs",
+        "Disk encryption support enabled for platform integrations"
+      ],
+      "variables": {
+        "name": {
+          "description": "Key Vault name.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "resource_group_name": {
+          "description": "Resource group name for the Key Vault.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "location": {
+          "description": "Azure region for the Key Vault.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "tenant_id": {
+          "description": "Azure AD tenant ID.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "sku_name": {
+          "description": "Key Vault SKU.",
+          "type": "string",
+          "required": false,
+          "sensitive": false
+        },
+        "soft_delete_retention_days": {
+          "description": "Soft delete retention in days.",
+          "type": "number",
+          "required": false,
+          "sensitive": false
+        },
+        "allowed_ip_rules": {
+          "description": "Public IPv4 allowlist for Key Vault network ACLs.",
+          "type": "list(string)",
+          "required": false,
+          "sensitive": false
+        },
+        "virtual_network_subnet_ids": {
+          "description": "Subnet IDs allowed to reach the Key Vault.",
+          "type": "list(string)",
+          "required": false,
+          "sensitive": false
+        },
+        "tags": {
+          "description": "Tags to apply to resources.",
+          "type": "map(string)",
+          "required": false,
+          "sensitive": false
+        }
+      },
+      "outputs": {
+        "id": {
+          "description": "Key Vault ID.",
+          "sensitive": false
+        },
+        "name": {
+          "description": "Key Vault name.",
+          "sensitive": false
+        },
+        "vault_uri": {
+          "description": "Key Vault URI.",
+          "sensitive": false
+        },
+        "tenant_id": {
+          "description": "Tenant ID associated with the Key Vault.",
+          "sensitive": false
+        }
+      }
+    },
+    "storage/storage-account": {
+      "category": "storage",
+      "name": "storage-account",
+      "source": "git::https://github.com/Narcoleptic-Fox/terraform-azure-modules.git//modules/storage/storage-account?ref=v0.1.0",
+      "security_enforcements": [
+        "TLS 1.2 minimum and HTTPS-only traffic",
+        "Public blob access and nested public items disabled",
+        "Network rules default deny",
+        "Blob and container soft delete retention enabled"
+      ],
+      "variables": {
+        "name": {
+          "description": "Globally unique storage account name.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "resource_group_name": {
+          "description": "Resource group name for the storage account.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "location": {
+          "description": "Azure region for the storage account.",
+          "type": "string",
+          "required": true,
+          "sensitive": false
+        },
+        "account_tier": {
+          "description": "Storage account tier.",
+          "type": "string",
+          "required": false,
+          "sensitive": false
+        },
+        "account_replication_type": {
+          "description": "Replication type for the storage account.",
+          "type": "string",
+          "required": false,
+          "sensitive": false
+        },
+        "allowed_ip_rules": {
+          "description": "Public IPv4 allowlist for storage network rules.",
+          "type": "list(string)",
+          "required": false,
+          "sensitive": false
+        },
+        "virtual_network_subnet_ids": {
+          "description": "Subnet IDs allowed to reach the storage account.",
+          "type": "list(string)",
+          "required": false,
+          "sensitive": false
+        },
+        "delete_retention_days": {
+          "description": "Days to retain deleted blobs and containers.",
+          "type": "number",
+          "required": false,
+          "sensitive": false
+        },
+        "tags": {
+          "description": "Tags to apply to resources.",
+          "type": "map(string)",
+          "required": false,
+          "sensitive": false
+        }
+      },
+      "outputs": {
+        "id": {
+          "description": "Storage account ID.",
+          "sensitive": false
+        },
+        "name": {
+          "description": "Storage account name.",
+          "sensitive": false
+        },
+        "primary_blob_endpoint": {
+          "description": "Primary blob endpoint.",
+          "sensitive": false
+        },
+        "primary_dfs_endpoint": {
+          "description": "Primary Data Lake Storage endpoint.",
+          "sensitive": false
+        }
+      }
+    }
+  }
+}

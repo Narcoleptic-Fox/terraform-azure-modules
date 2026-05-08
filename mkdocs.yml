@@ -1,0 +1,57 @@
+site_name: terraform-azure-modules
+site_description: Security-first Terraform modules for Azure
+site_url: https://narcoleptic-fox.github.io/terraform-azure-modules
+repo_url: https://github.com/Narcoleptic-Fox/terraform-azure-modules
+repo_name: Narcoleptic-Fox/terraform-azure-modules
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: teal
+      accent: deep purple
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - scheme: default
+      primary: teal
+      accent: deep purple
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - Modules:
+    - Networking:
+      - Virtual Network: modules/networking/virtual-network.md
+    - Storage:
+      - Storage Account: modules/storage/storage-account.md
+    - Security:
+      - Key Vault: modules/security/key-vault.md
+    - Data:
+      - SQL Database: modules/data/sql-database.md
+    - Primitives:
+      - Managed Identity: modules/primitives/managed-identity.md
+      - Role Assignment: modules/primitives/role-assignment.md
+  - Security Principles: security.md

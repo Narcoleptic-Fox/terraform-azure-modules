@@ -1,0 +1,42 @@
+name: Update Manifest
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'modules/**/*.tf'
+      - 'scripts/generate-manifest.py'
+      - '.github/workflows/manifest.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Generate manifest
+        run: python scripts/generate-manifest.py
+
+      - name: Check for changes
+        id: diff
+        run: |
+          git diff --quiet modules.json MODULES.md && echo "changed=false" >> "$GITHUB_OUTPUT" || echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add modules.json MODULES.md
+          git commit -m "chore: auto-update modules.json and MODULES.md [skip ci]"
+          git push
